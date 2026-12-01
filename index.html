@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Save Product to Google Sheets</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f4f6f8;
+      display: flex;
+      justify-content: center;
+      padding: 30px 16px;
+      margin: 0;
+    }
+    .form-container {
+      background: #ffffff;
+      padding: 26px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      width: 100%;
+      max-width: 450px;
+    }
+    h2 {
+      margin-top: 0;
+      color: #202124;
+      font-size: 22px;
+      margin-bottom: 20px;
+    }
+    .form-group {
+      margin-bottom: 16px;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #3c4043;
+      font-size: 14px;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #dadce0;
+      border-radius: 6px;
+      font-size: 15px;
+      box-sizing: border-box;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: #1a73e8;
+    }
+    .camera-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 12px;
+      background-color: #e8f0fe;
+      color: #1967d2;
+      border: 1px dashed #1a73e8;
+      border-radius: 6px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      box-sizing: border-box;
+    }
+    .camera-btn:hover {
+      background-color: #d2e3fc;
+    }
+    #cameraInput {
+      display: none;
+    }
+    .preview-box {
+      display: none;
+      margin-top: 10px;
+      text-align: center;
+      position: relative;
+    }
+    .preview-box img {
+      max-width: 100%;
+      max-height: 200px;
+      border-radius: 8px;
+      border: 1px solid #dadce0;
+      object-fit: contain;
+    }
+    .remove-photo-btn {
+      margin-top: 6px;
+      background: #fce8e6;
+      color: #c5221f;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      width: auto;
+    }
+    .submit-btn {
+      width: 100%;
+      padding: 12px;
+      background-color: #1a73e8;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .submit-btn:hover {
+      background-color: #1557b0;
+    }
+    .submit-btn:disabled {
+      background-color: #9aa0a6;
+      cursor: not-allowed;
+    }
+    #status {
+      margin-top: 15px;
+      font-size: 14px;
+      text-align: center;
+      font-weight: 500;
+    }
+    .success { color: #188038; }
+    .error { color: #d93025; }
+  </style>
+</head>
+<body>
+
+  <div class="form-container">
+    <h2>Add New Product</h2>
+    <form id="productForm">
+
+      <div class="form-group">
+        <label for="productName">Product Name</label>
+        <input type="text" id="productName" name="productName" required placeholder="e.g. Organic Honey">
+      </div>
+
+      <div class="form-group">
+        <label for="imageName">Image Name</label>
+        <input type="text" id="imageName" name="imageName" required placeholder="e.g. honey_jar_01.jpg">
+      </div>
+
+      <div class="form-group">
+        <label>Product Photo</label>
+        <button type="button" class="camera-btn" id="openCameraBtn">
+          📷 Click / Capture Photo
+        </button>
+        <input type="file" id="cameraInput" accept="image/*" capture="environment">
+        <div class="preview-box" id="previewBox">
+          <img id="photoPreview" alt="Captured product preview">
+          <br>
+          <button type="button" class="remove-photo-btn" id="removePhotoBtn">Remove Photo</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="subcat">Subcategory</label>
+        <input type="text" id="subcat" name="subcat" required placeholder="e.g. Pantry">
+      </div>
+
+      <div class="form-group">
+        <label for="categoryList">Category (A - M)</label>
+        <select id="categoryList" name="categoryList" required>
+          <option value="" disabled selected>Select an option</option>
+          <option value="aavi">aavi</option>
+          <option value="adc">adc</option>
+          <option value="bakery">bakery</option>
+          <option value="bc">bc</option>
+          <option value="beverages">beverages</option>
+          <option value="biscuits">biscuits</option>
+          <option value="bnb">bnb</option>
+          <option value="candies">candies</option>
+          <option value="chocolates">chocolates</option>
+          <option value="cleaningessentials">cleaningessentials</option>
+          <option value="dbm">dbm</option>
+          <option value="dfruits">dfruits</option>
+          <option value="dp">dp</option>
+          <option value="face">face</option>
+          <option value="fined">fined</option>
+          <option value="fresh">fresh</option>
+          <option value="fw">fw</option>
+          <option value="g">g</option>
+          <option value="garrison">garrison</option>
+          <option value="gng">gng</option>
+          <option value="hair">hair</option>
+          <option value="instant">instant</option>
+          <option value="la">la</option>
+          <option value="mo">mo</option>
+          <option value="nufosu">nufosu</option>
+          <option value="other">other</option>
+          <option value="pahadoka">pahadoka</option>
+          <option value="partneromi">partneromi</option>
+          <option value="partneromif">partneromif</option>
+          <option value="sak">sak</option>
+          <option value="shbs">shbs</option>
+          <option value="snacks">snacks</option>
+          <option value="tos">tos</option>
+<option value="tou">tou</option>
+
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="price">Price</label>
+        <input type="number" id="price" name="price" step="0.01" required placeholder="e.g. 250.00">
+      </div>
+
+      <div class="form-group">
+        <label for="weight">Weight</label>
+        <input type="text" id="weight" name="weight" required placeholder="e.g. 500g or 1.2kg">
+      </div>
+
+      <button type="submit" class="submit-btn" id="submitBtn">Save Product</button>
+      <div id="status"></div>
+    </form>
+  </div>
+
+  <script>
+    // PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BELOW
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwFufY3-lf6NDT8tksBD0fO--8T_UQtF8aMr6J6eAawBJ4wDpnfvtJQuU8cNnIqQn2-SQ/exec";
+
+    const form = document.getElementById("productForm");
+    const statusDiv = document.getElementById("status");
+    const submitBtn = document.getElementById("submitBtn");
+    const openCameraBtn = document.getElementById("openCameraBtn");
+    const cameraInput = document.getElementById("cameraInput");
+    const previewBox = document.getElementById("previewBox");
+    const photoPreview = document.getElementById("photoPreview");
+    const removePhotoBtn = document.getElementById("removePhotoBtn");
+    const imageNameInput = document.getElementById("imageName");
+
+    let compressedBase64 = "";
+
+    openCameraBtn.addEventListener("click", () => {
+      cameraInput.click();
+    });
+
+    cameraInput.addEventListener("change", (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      // Auto-fill Image Name if empty
+      if (!imageNameInput.value.trim()) {
+        imageNameInput.value = file.name || `photo_${Date.now()}.jpg`;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          // Resize to max 800px so upload is fast and lightweight
+          const maxDim = 800;
+          let width = img.width;
+          let height = img.height;
+          if (width > maxDim || height > maxDim) {
+            if (width > height) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+          }
+
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, width, height);
+
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.8);
+          compressedBase64 = dataUrl.split(",")[1];
+
+          photoPreview.src = dataUrl;
+          previewBox.style.display = "block";
+          openCameraBtn.textContent = "🔄 Retake Photo";
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    removePhotoBtn.addEventListener("click", () => {
+      compressedBase64 = "";
+      cameraInput.value = "";
+      photoPreview.src = "";
+      previewBox.style.display = "none";
+      openCameraBtn.textContent = "📷 Click / Capture Photo";
+    });
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      if (!SCRIPT_URL || SCRIPT_URL.includes("YOUR_GOOGLE_SCRIPT_WEB_APP_URL_HERE")) {
+        statusDiv.textContent = "Please set your Google Apps Script Web App URL first.";
+        statusDiv.className = "error";
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Saving...";
+      statusDiv.textContent = "";
+      statusDiv.className = "";
+
+      const payload = new URLSearchParams();
+      payload.append("productName", document.getElementById("productName").value);
+      payload.append("imageName", imageNameInput.value);
+      payload.append("subcat", document.getElementById("subcat").value);
+      payload.append("categoryList", document.getElementById("categoryList").value);
+      payload.append("price", document.getElementById("price").value);
+      payload.append("weight", document.getElementById("weight").value);
+      payload.append("imageBase64", compressedBase64);
+
+      fetch(SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        body: payload
+      })
+      .then(() => {
+        statusDiv.textContent = "Product and image saved successfully!";
+        statusDiv.className = "success";
+        form.reset();
+        compressedBase64 = "";
+        previewBox.style.display = "none";
+        openCameraBtn.textContent = "📷 Click / Capture Photo";
+      })
+      .catch(error => {
+        statusDiv.textContent = "Error saving product. Check console or Web App URL.";
+        statusDiv.className = "error";
+        console.error("Error:", error);
+      })
+      .finally(() => {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Save Product";
+      });
+    });
+  </script>
+
+</body>
+</html>
